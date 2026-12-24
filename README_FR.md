@@ -75,7 +75,7 @@ git push → GitHub Actions → Build → SSH Deploy → PM2 Reload (0 downtime)
 
 ### Prérequis
 
-- Node.js (v16 ou supérieur)
+- Node.js 22.x (22.18+) ou 24.11+
 - npm ou yarn
 
 ### Étapes
@@ -98,7 +98,8 @@ npm run dev
 
 **Commandes disponibles** :
 
-- `npm run dev` - Serveur de développement (http://localhost:5173)
+- `npm run dev:local` - Redis + API locale + frontend (recommandé)
+- `npm run dev` - Frontend uniquement (http://localhost:3000)
 - `npm run dev:network` - Accès réseau local
 - `npm run build` - Build production
 - `npm run deploy` - Déploiement automatique

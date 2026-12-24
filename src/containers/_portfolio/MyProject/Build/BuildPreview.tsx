@@ -1,5 +1,6 @@
 import React from 'react';
-import { Check, Github, Link as LinkIcon, Plus } from 'lucide-react';
+import { Check, Link as LinkIcon, Plus } from 'lucide-react';
+import { FaGithub as Github } from 'react-icons/fa';
 
 import { trackEvent } from '@/components/umami/umami.components';
 

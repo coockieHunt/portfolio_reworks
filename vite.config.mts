@@ -1,9 +1,8 @@
 import { defineConfig, loadEnv } from 'vite';
 import react from '@vitejs/plugin-react';
+import babel from '@rolldown/plugin-babel';
 import svgr from 'vite-plugin-svgr';
-import path from 'path';
-import { createHtmlPlugin } from 'vite-plugin-html';
-import { TanStackRouterVite } from '@tanstack/router-plugin/vite';
+import { fileURLToPath } from 'node:url';
 
 export default defineConfig(({ mode }) => {
     const env = loadEnv(mode, process.cwd());
@@ -43,36 +42,26 @@ export default defineConfig(({ mode }) => {
         },
         plugins: [
             svgr(),
-            react({
-                babel: {
-                    plugins: [
-                        [
-                            'babel-plugin-styled-components',
-                            {
-                                displayName: !isProd, 
-                                fileName: !isProd,
-                                ssr: false,
-                                pure: true,
-                                minify: true,
-                                transpileTemplateLiterals: true
-                            }
-                        ]
+            react(),
+            babel({
+                plugins: [
+                    [
+                        'babel-plugin-styled-components',
+                        {
+                            displayName: !isProd,
+                            fileName: !isProd,
+                            ssr: false,
+                            pure: true,
+                            minify: true,
+                            transpileTemplateLiterals: true
+                        }
                     ]
-                }
+                ]
             }),
-            createHtmlPlugin({
-                inject: {
-                    data: {
-                        siteUrl: env.VITE_FRONT_SITE_URL,
-                    },
-                },
-                minify: isProd,
-            }),
-         
         ],
         resolve: {
             alias: {
-                '@': path.resolve(__dirname, './src'),
+                '@': fileURLToPath(new URL('./src', import.meta.url)),
             },
         },
         build: {
@@ -92,14 +81,11 @@ export default defineConfig(({ mode }) => {
             },
             rollupOptions: {
                 output: {
-                    manualChunks: {
-                        vendor: [
-                            'react',
-                            'react-dom',
-                            'framer-motion',
-                            'styled-components',
-                            'scheduler' 
-                        ],
+                    codeSplitting: {
+                        groups: [{
+                            name: 'vendor',
+                            test: /node_modules[\\/](react|react-dom|framer-motion|styled-components|scheduler)[\\/]/,
+                        }],
                     },
                 },
             },

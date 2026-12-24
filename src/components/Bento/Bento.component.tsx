@@ -86,7 +86,7 @@ export const BentoFrameComponent = ({
             className={`card-${SizeCard} ${type} ${className}`}
             {...motionProps}
             style={{ ...motionProps.style }}
-            BorderColor={BorderColor}
+            $BorderColor={BorderColor}
         >
             {children}
         </Styled.Frame>

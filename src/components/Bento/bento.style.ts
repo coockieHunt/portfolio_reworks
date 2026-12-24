@@ -35,9 +35,9 @@ export const Wrapper = styled.div<{ color?: string }>`
     }
 `;
 
-export const Frame = styled.div<{ BorderColor?: string }>`
-    border: 1px solid ${props => props.BorderColor || 'var(--border-dark)'};
-    border-bottom: 5px solid ${props => props.BorderColor || 'var(--border-dark)'};
+export const Frame = styled(motion.div)<{ $BorderColor?: string }>`
+    border: 1px solid ${props => props.$BorderColor || 'var(--border-dark)'};
+    border-bottom: 5px solid ${props => props.$BorderColor || 'var(--border-dark)'};
     border-radius: ${BORDER_RADIUS.large};
     background-color: color-mix(in srgb, var(--background-color), transparent 95%);
     position: relative;

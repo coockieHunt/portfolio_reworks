@@ -6,7 +6,8 @@ import { IconButton } from '@/components/Button/IconButton';
 import { LogoComponent } from '@/components/Logo/Logo.components';
 import { LegalNoticeContent } from '../LegalNotice/LegalNotice.container';
 // icon
-import { ChevronDown, Github, Image, Linkedin } from 'lucide-react';
+import { ChevronDown, Image } from 'lucide-react';
+import { FaGithub as Github, FaLinkedin as Linkedin } from 'react-icons/fa';
 // url
 import { URL } from '@/data';
 // utils

@@ -1,11 +1,7 @@
 import styled from 'styled-components';
 
-import {
-    Twitter,
-    Linkedin,
-    Facebook, 
-    Share,
-} from 'lucide-react';
+import { Share } from 'lucide-react';
+import { FaTwitter as Twitter, FaLinkedin as Linkedin, FaFacebook as Facebook } from 'react-icons/fa';
 
 // Type
 interface IShareComponentProps {

@@ -2,11 +2,9 @@ import {
     CodeXml,
     Eye,
     FileCheck,
-    Github,
     Globe,
     Image,
     LayoutTemplate,
-    Linkedin,
     LifeBuoy,
     Paintbrush,
     ShoppingCart,
@@ -15,6 +13,7 @@ import {
     TrendingUp,
     Server,
 } from 'lucide-react';
+import { FaGithub as Github, FaLinkedin as Linkedin } from 'react-icons/fa';
 export const CONTACT_EMAIL = 'pro.jonathan.gleyze@gmail.com';
 
 export const URL = {

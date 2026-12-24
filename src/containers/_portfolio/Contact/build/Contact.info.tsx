@@ -1,7 +1,8 @@
 import * as styled from '../Contact.style';
 import { DotGridEffect } from '@/styles/effect';
 import { Link } from '@/components/Button/LinkButton';
-import { Linkedin, Mail, MapPin } from 'lucide-react';
+import { Mail, MapPin } from 'lucide-react';
+import { FaLinkedin as Linkedin } from 'react-icons/fa';
 import { ContactEmail } from '@/config';
 
 export const ContactInfo = () => {
