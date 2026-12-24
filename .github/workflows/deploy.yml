@@ -10,9 +10,6 @@ jobs:
         runs-on: ubuntu-latest
 
         steps:
-            - name: Checkout code
-              uses: actions/checkout@v3
-
             - name: Vérification des secrets
               run: |
                   if [ -z "${{ secrets.HOST }}" ] || [ -z "${{ secrets.USERNAME }}" ] || [ -z "${{ secrets.SSH_PRIVATE_KEY }}" ]; then
@@ -23,7 +20,7 @@ jobs:
 
             - name: Connexion SSH et déploiement
               id: deploy
-              uses: appleboy/ssh-action@master
+              uses: appleboy/ssh-action@v1
               with:
                   host: ${{ secrets.HOST }}
                   username: ${{ secrets.USERNAME }}
@@ -33,55 +30,23 @@ jobs:
                   script: |
                       set -e
                       echo "📁 Navigation vers le projet..."
-                      cd ${{ secrets.PROJECT_PATH }}
+                      cd /home/ubuntu/app/portfolio_reworks
 
                       echo "🔄 Mise à jour du code..."
+                      git fetch origin prod
                       git checkout prod
-                      git pull origin prod
+                      git pull --ff-only origin prod
 
-                      echo "📦 Installation des dépendances..."
-                      npm install
-
-                      echo "🔨 Build de l'application..."
-                      npm run build
-
-                      echo "🔄 Redémarrage PM2..."
-                      pm2 reload ${{ secrets.PM2_APP_NAME }} --update-env
+                      echo "🐳 Reconstruction du conteneur..."
+                      cd /home/ubuntu/app
+                      docker compose -f docker-compose.prod.yml up -d --build --no-deps portfolio_reworks
 
                       echo "✅ Déploiement terminé avec succès!"
 
-            - name: Afficher le résultat du déploiement
-              if: always()
-              run: |
-                  if [ "${{ steps.deploy.outcome }}" == "success" ]; then
-                    echo "✅ Déploiement réussi !"
-                    echo "Status: SUCCESS"
-                  else
-                    echo "❌ Échec du déploiement"
-                    echo "Status: FAILURE"
-                    exit 1
-                  fi
-
-            - name: Notification de succès
-              if: success()
-              run: |
-                  echo "🎉 Le déploiement en production s'est terminé avec succès"
-                  echo "Branch: prod"
-                  echo "Commit: ${{ github.sha }}"
-                  echo "Auteur: ${{ github.actor }}"
-                  echo "Message: ${{ github.event.head_commit.message }}"
-
-            - name: Notification d'échec
-              if: failure()
-              run: |
-                  echo "⚠️ Le déploiement en production a échoué"
-                  echo "Branch: prod"
-                  echo "Commit: ${{ github.sha }}"
-                  echo "Auteur: ${{ github.actor }}"
-                  echo "Veuillez vérifier les logs ci-dessus"
-
             - name: Résumé du déploiement
               if: always()
+              env:
+                  COMMIT_MESSAGE: ${{ github.event.head_commit.message }}
               run: |
                   echo "## 📊 Résumé du Déploiement" >> $GITHUB_STEP_SUMMARY
                   echo "" >> $GITHUB_STEP_SUMMARY
@@ -89,4 +54,8 @@ jobs:
                   echo "- **Branch**: prod" >> $GITHUB_STEP_SUMMARY
                   echo "- **Commit**: ${{ github.sha }}" >> $GITHUB_STEP_SUMMARY
                   echo "- **Auteur**: ${{ github.actor }}" >> $GITHUB_STEP_SUMMARY
+                  echo "- **Message**: $COMMIT_MESSAGE" >> $GITHUB_STEP_SUMMARY
                   echo "- **Heure**: $(date)" >> $GITHUB_STEP_SUMMARY
+                  echo "" >> $GITHUB_STEP_SUMMARY
+                  echo "## 🔗 Liens utiles" >> $GITHUB_STEP_SUMMARY
+                  echo "- [Voir le déploiement](https://${{ secrets.HOST }})" >> $GITHUB_STEP_SUMMARY
