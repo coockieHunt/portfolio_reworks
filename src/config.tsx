@@ -387,6 +387,7 @@ export const StackList: iStackItem[] = [
 export const SCREEN_SIZE = {
     mobile: '850px',
     tablet: '1150px',
+    projectGrid: '1450px',
 };
 
 export const BORDER_RADIUS = {

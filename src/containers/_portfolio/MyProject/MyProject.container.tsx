@@ -9,6 +9,7 @@ import { BuildTab } from './Build/BuildTab';
 import { getProjectsOffset } from '@/api/service/projects.api';
 import { getProxyUrl } from '@/utils/image';
 import { InfoDataTextComponent } from '@/components/Text/Text.component';
+import { SCREEN_SIZE } from '@/config';
 
 import { IProject } from '../MyProject/interface/MyProject.interface';
 
@@ -62,6 +63,16 @@ const BuildProjectCardComponent: React.FC<IProject> = (project) => {
 
 const BuildProjectCard = React.memo(BuildProjectCardComponent);
 
+const mobileQuery = `(max-width: ${SCREEN_SIZE.mobile})`;
+const mediumQuery = `(max-width: ${SCREEN_SIZE.projectGrid})`;
+
+const getPageSize = () => {
+    if (typeof window === 'undefined') return 3;
+    if (window.matchMedia(mobileQuery).matches) return 1;
+    if (window.matchMedia(mediumQuery).matches) return 2;
+    return 3;
+};
+
 interface MyProjectContainerProps {
     id?: string;
 }
@@ -69,12 +80,28 @@ interface MyProjectContainerProps {
 export const MyProjectContainer: React.FC<MyProjectContainerProps> = ({
     id,
 }) => {
-    const PAGE_SIZE = 3;
     const [projects, setProjects] = useState<IProject[]>([]);
-    const [isLoading, setIsLoading] = useState(false);
+    const [isLoading, setIsLoading] = useState(true);
     const [hasError, setHasError] = useState(false);
-    const [currentPage, setCurrentPage] = useState(1);
-    const [totalPages, setTotalPages] = useState(1);
+    const [pageSize, setPageSize] = useState(getPageSize);
+    const [firstItemIndex, setFirstItemIndex] = useState(0);
+    const [totalCount, setTotalCount] = useState(0);
+    const totalPages = Math.max(1, Math.ceil(totalCount / pageSize));
+    const currentPage = Math.min(Math.floor(firstItemIndex / pageSize) + 1, totalPages);
+
+    useEffect(() => {
+        const mobile = window.matchMedia(mobileQuery);
+        const medium = window.matchMedia(mediumQuery);
+        const updatePageSize = () => setPageSize(getPageSize());
+
+        mobile.addEventListener('change', updatePageSize);
+        medium.addEventListener('change', updatePageSize);
+        updatePageSize();
+        return () => {
+            mobile.removeEventListener('change', updatePageSize);
+            medium.removeEventListener('change', updatePageSize);
+        };
+    }, []);
 
     const mapApiProject = (project: any, index: number): IProject => {
         const gallery = Array.isArray(project.gallery) ? project.gallery : [];
@@ -112,14 +139,16 @@ export const MyProjectContainer: React.FC<MyProjectContainerProps> = ({
     };
 
     useEffect(() => {
+        let isCurrent = true;
         const fetchProjects = async () => {
             setIsLoading(true);
             setHasError(false);
 
             try {
-                const min = (currentPage - 1) * PAGE_SIZE + 1;
-                const max = currentPage * PAGE_SIZE;
+                const min = (currentPage - 1) * pageSize + 1;
+                const max = currentPage * pageSize;
                 const res = await getProjectsOffset(min, max);
+                if (!isCurrent) return;
                 const payload = Array.isArray(res?.data?.projects)
                     ? res.data.projects
                     : Array.isArray(res?.data?.data?.projects)
@@ -130,37 +159,36 @@ export const MyProjectContainer: React.FC<MyProjectContainerProps> = ({
                 if (!res || res?.error || !Array.isArray(payload)) {
                     setHasError(true);
                     setProjects([]);
-                    setTotalPages(1);
+                    setTotalCount(0);
                     return;
                 }
 
-                const totalCount =
+                const count =
                     typeof meta?.total_count === 'number'
                         ? meta.total_count
-                        : payload.length;
-                const computedTotalPages =
-                    typeof meta?.total_pages === 'number'
-                        ? meta.total_pages
-                        : Math.ceil(totalCount / PAGE_SIZE) || 1;
+                        : (currentPage - 1) * pageSize + payload.length;
 
                 const mapped = payload.map(mapApiProject);
                 setProjects(mapped);
-                setTotalPages(Math.max(1, computedTotalPages));
+                setTotalCount(count);
             } catch (err) {
-                setHasError(true);
-                setProjects([]);
-                setTotalPages(1);
+                if (isCurrent) {
+                    setHasError(true);
+                    setProjects([]);
+                    setTotalCount(0);
+                }
             } finally {
-                setIsLoading(false);
+                if (isCurrent) setIsLoading(false);
             }
         };
 
         fetchProjects();
-    }, [currentPage]);
+        return () => { isCurrent = false; };
+    }, [currentPage, pageSize]);
 
     const handlePageChange = (pageIndex: number) => {
         if (pageIndex < 1 || pageIndex > totalPages) return;
-        setCurrentPage(pageIndex);
+        setFirstItemIndex((pageIndex - 1) * pageSize);
     };
 
     return (
@@ -179,7 +207,11 @@ export const MyProjectContainer: React.FC<MyProjectContainerProps> = ({
                             text="Impossible de charger les projets."
                             subtitle="Veuillez réessayer plus tard."
                         />
-                    ) : !isLoading && projects.length === 0 ? (
+                    ) : isLoading ? (
+                        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '2.5rem', textAlign: 'center' }}>
+                            Chargement...
+                        </div>
+                    ) : projects.length === 0 ? (
                         <InfoDataTextComponent
                             StrongText="Oops!"
                             text="Aucun projet pour le moment."
@@ -187,27 +219,20 @@ export const MyProjectContainer: React.FC<MyProjectContainerProps> = ({
                         />
                     ) : (
                         <PaginatedGrid
-                            items={projects}
+                            items={projects.slice(0, pageSize)}
                             renderItem={BuildProjectCard}
                             gap_desktop={10}
-                            itemsPerPageDesktop = {3}
-                            itemsPerPageMobile = {2}
                             gap_mobile={25}
                             hidePagination
                         />
-                    )}
-                    {isLoading && !hasError && (
-                        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '2.5rem', textAlign: 'center' }}>
-                            Chargement...
-                        </div>
                     )}
                 </styled.CardsContainer>
                 {!hasError && totalPages > 1 && (
                     <ControlsComponent
                         onPrev={() => handlePageChange(currentPage - 1)}
                         onNext={() => handlePageChange(currentPage + 1)}
-                        isPrevDisabled={currentPage === 1}
-                        isNextDisabled={currentPage === totalPages}
+                        isPrevDisabled={isLoading || currentPage === 1}
+                        isNextDisabled={isLoading || currentPage === totalPages}
                         pageCount={totalPages}
                         activePage={currentPage - 1}
                         indicatorType="number"

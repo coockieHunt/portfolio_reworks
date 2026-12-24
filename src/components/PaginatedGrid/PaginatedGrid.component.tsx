@@ -41,7 +41,9 @@ export const PaginatedGrid = ({
     };
 
     const startIndex = (currentPage - 1) * itemsPerPage;
-    const currentItems = items.slice(startIndex, startIndex + itemsPerPage);
+    const currentItems = hidePagination
+        ? items
+        : items.slice(startIndex, startIndex + itemsPerPage);
 
     const showPagination = !hidePagination && totalPages > 1;
 

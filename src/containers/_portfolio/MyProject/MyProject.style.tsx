@@ -1,5 +1,6 @@
 import styled from 'styled-components';
 import { SCREEN_SIZE, BORDER_RADIUS } from '@/config';
+import { Controls as CarouselControls } from '@/components/Carousel/carousel.style';
 
 import { ThinScroolBar, fadeInTranslate } from '@/styles/utils.style';
 
@@ -17,6 +18,9 @@ export const ContentWrapper = styled.div`
 
     padding-bottom: 40px;
 
+    & ${CarouselControls} {
+        display: flex;
+    }
 
     @media (max-width: ${SCREEN_SIZE.mobile}) {
         width: 94%;

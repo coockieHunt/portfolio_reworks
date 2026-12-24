@@ -16,19 +16,16 @@ export const ListContainer = styled.div`
 
 export const GridContainer = styled.div<IGridContainerProps>`
     display: grid;
-    /* On force 3 colonnes égales sur PC */
-    grid-template-columns: repeat(3, 1fr); 
+    grid-template-columns: repeat(auto-fit, minmax(calc((100% - ${({ $gap }) => ($gap ?? 20) * 2}px) / 3), 1fr));
     gap: ${({ $gap }) => ($gap ?? 20)}px;
     width: 100%;
 
-    /* Gestion Tablette (Optionnel mais conseillé si l'écran réduit un peu) */
-    @media (max-width: 1100px) {
-        grid-template-columns: repeat(2, 1fr); /* Passe à 2 colonnes sur écran moyen */
+    @media (max-width: ${SCREEN_SIZE.projectGrid}) {
+        grid-template-columns: repeat(auto-fit, minmax(calc((100% - ${({ $gap }) => $gap ?? 20}px) / 2), 1fr));
     }
 
-    /* Gestion Mobile */
     @media (max-width: ${SCREEN_SIZE.mobile}) {
-        grid-template-columns: 1fr; /* 1 seule colonne sur mobile */
+        grid-template-columns: minmax(0, 1fr);
         gap: ${({ $gapMobile, $gap }) => ($gapMobile ?? $gap ?? 20)}px;
     }
 `;
