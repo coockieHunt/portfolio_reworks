@@ -57,10 +57,6 @@ export const useThemeManager = () => {
     }, []);
 
     const activateRandomTheme = async () => {
-        Object.keys(COLOR_SETTING).forEach((key) => {
-            if (key.startsWith('random_')) delete COLOR_SETTING[key];
-        });
-
         const newKey = `random_${Date.now().toString(36)}`;
         const newTheme = generatePapucheTheme(newKey);
         COLOR_SETTING[newKey] = newTheme;

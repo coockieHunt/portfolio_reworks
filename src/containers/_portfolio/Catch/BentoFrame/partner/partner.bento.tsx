@@ -80,11 +80,10 @@ const Cursor = ({
 export const PartnerBentoComponent = ({ BorderColor, SizeCard, isMobile }: BentoCardProps) => {
     const { settings } = useSettingContext();
     const isReducedMotion = settings.reducedMotion;
-    const currentTheme = settings?.theme || 'dark';
-    const themeColor = COLOR_SETTING[currentTheme];
-    const primaryColor = themeColor.primary || '#4a90e2';
-    const secondaryColor = themeColor.secondary || '#50e3c2';
-    const borderLightColor = themeColor.border_light || '#d8d8d8';
+    const themeColor = COLOR_SETTING[settings.theme] || COLOR_SETTING.default;
+    const primaryColor = themeColor.primary;
+    const secondaryColor = themeColor.secondary;
+    const borderLightColor = themeColor.border_light;
 
     const youX = useMotionValue(120);
     const youY = useMotionValue(150);
